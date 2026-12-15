@@ -70,9 +70,15 @@ else:
     for r in range(SIZE):
         cols = st.columns(SIZE, gap='small')
         for c in range(SIZE):
+            # ===== [심화 B] 버튼 수정 시작 =====
+            label = MARK[board[r][c]]
+            ban = not done and is_forbidden(board, r, c, st.session_state.stone)   # [심화 B] 금지 자리?
+            if ban:
+                label = '❌'                                 # [심화 B] 금지 칸은 ❌
             kind = 'primary' if (r, c) == last else 'secondary'   # [기본 ①] 마지막 수 → 빨간 버튼
-            clicked = cols[c].button(MARK[board[r][c]], key=f'{r}-{c}',
+            clicked = cols[c].button(label, key=f'{r}-{c}', disabled=ban,   # [심화 B] ❌ 칸은 못 누름
                                      type=kind, use_container_width=True)
+            # ===== [심화 B] 버튼 수정 끝 =====
             if clicked and not done and board[r][c] == EMPTY:
                 stone = st.session_state.stone
                 board[r][c] = stone
@@ -111,14 +117,13 @@ else:
 wins = st.session_state.wins
 st.subheader(f'전적 : 흑 {wins[BLACK]}승, 백 {wins[WHITE]}승')
 st.markdown('''
-
-
-**게임 규칙**
+ **게임 규칙**
 - 15×15 판에 흑과 백이 번갈아 한 개씩 돌을 놓는다.
 - 가로 · 세로 · 대각선으로 5개를 먼저 이으면 승리한다.
 - 흑 : 정확히 5개일 때만 승리. **3-3 금지**, **장목(6개 이상) 금지**.
 - 백 : 5개 이상이면 승리(6목도 승리). 3-3도 둘 수 있다.
+- 흑 차례에 둘 수 없는 자리(3-3 · 장목)는 ❌로 표시되고 누를 수 없다.
 - [무르기] : 마지막 한 수를 되돌리고, 그 돌을 둔 사람이 다시 둔다.
 - [새 게임] : 전적은 그대로, 먼저 둘 돌을 다시 고른다.
 - [처음으로 돌아가기] : 전적을 0승부터 다시 시작한다.
-''')
+  ''')
